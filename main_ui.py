@@ -292,14 +292,17 @@ class LabWindow(QMainWindow):
         layout = QVBoxLayout(tab)
         layout.setSpacing(12)
 
-        box, bl = self._card("Сочетания из двух букв латинского алфавита")
-        bl.addWidget(QLabel("Генератор возвращает aa, ab, …, zz (всего 676 сочетаний)."))
+        box, bl = self._card("Случайные сочетания из двух букв")
+        bl.addWidget(QLabel(
+            "При каждом запуске — случайный набор пар (aa…zz).\n"
+            "Сколько генерировать: 50–676. На экран всегда выводятся только первые 50."
+        ))
 
         form = QFormLayout()
         self.spin_count1 = QSpinBox()
-        self.spin_count1.setRange(1, 676)
+        self.spin_count1.setRange(50, 676)
         self.spin_count1.setValue(50)
-        form.addRow("Количество:", self.spin_count1)
+        form.addRow("Сгенерировать пар:", self.spin_count1)
         bl.addLayout(form)
 
         btn = QPushButton("Сгенерировать")
@@ -314,10 +317,14 @@ class LabWindow(QMainWindow):
     def _run_task1(self):
         try:
             n = self.spin_count1.value()
-            result = task1_demo(n)
+            result = task1_demo(n, display=50)
             lines = ["  ".join(result[i:i + 10]) for i in range(0, len(result), 10)]
-            self.output1.setPlainText("\n".join(lines))
-            self.statusBar().showMessage(f"Задание 1: показано {len(result)} сочетаний")
+            text = "\n".join(lines)
+            text += f"\n\n(сгенерировано {n}, показано {len(result)})"
+            self.output1.setPlainText(text)
+            self.statusBar().showMessage(
+                f"Задание 1: сгенерировано {n}, показано {len(result)}"
+            )
         except Exception as e:
             QMessageBox.critical(self, "Ошибка", str(e))
 
@@ -380,10 +387,13 @@ class LabWindow(QMainWindow):
         layout.setSpacing(12)
 
         box, bl = self._card("Города длиной больше 5 символов")
-        bl.addWidget(QLabel("filter + next: оставляет только длинные названия."))
+        bl.addWidget(QLabel(
+            "filter + next: только названия длиннее 5 символов.\n"
+            "Ввод: кириллица и дефис (-), города через пробел."
+        ))
 
         self.input_cities = QLineEdit()
-        self.input_cities.setPlaceholderText("Города через пробел…")
+        self.input_cities.setPlaceholderText("Например: Москва Санкт-Петербург Казань")
         self.input_cities.setText(
             "Москва Санкт-Петербург Казань Уфа Омск Новосибирск Томск"
         )
